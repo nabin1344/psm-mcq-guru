@@ -1,0 +1,3 @@
+// Boot
+updateQuick();
+updateChips();
