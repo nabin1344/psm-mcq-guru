@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PSM MCQ Guru – Vivek Jain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/styles.css"/>
+<script>/* apply saved theme before first paint (no flash) */
+try{if(localStorage.getItem('psm_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<!-- Classic deferred scripts: ordered, non-blocking, work from file:// -->
+<script defer src="data/units.js"></script>
+<script defer src="data/past-sets.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/gamification.js"></script>
+<script defer src="js/features.js"></script>
+<script defer src="js/exit-dialog.js"></script>
+<script defer src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#screen-home">Skip to content</a>
+
+<header>
+  <div class="logo">
+    🩺
+    <span>PSM MCQ <span class="logo-pill">Guru</span></span>
+  </div>
+  <div class="header-stats">
+    Total Attempted: <span id="hdr-attempted">0</span> &nbsp;|&nbsp; 
+    Accuracy: <span id="hdr-accuracy">0%</span>
+  </div>
+  <div class="hdr-chips">
+    <span class="chip" id="chip-streak" title="Daily streak">🔥 0 day</span>
+    <span class="chip" id="chip-xp" title="Level & XP">⭐ Lv 1 · 0 XP</span>
+    <button class="chip" id="btn-sound" onclick="toggleSound()" title="Sound">🔊</button>
+    <button class="chip" id="btn-theme" onclick="toggleTheme()" title="Dark mode">🌙</button>
+  </div>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen active">
+  <div class="hero">
+    <div class="hero-badge">✦ Vivek Jain – Preventive &amp; Social Medicine</div>
+    <h1>Master PSM with<br><em>Smart Practice</em></h1>
+    <p>Unit-wise drills, full mock tests &amp; past exam papers to ace your PSM exams. Interactive, instant feedback, tracked progress.</p>
+  </div>
+
+  <div class="goal-card">
+    <svg viewBox="0 0 84 84" class="goal-ring" aria-hidden="true"><circle class="gr-track" cx="42" cy="42" r="34"/><circle id="goal-fill" class="gr-fill" cx="42" cy="42" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"/></svg>
+    <div><div class="goal-title">Today's goal</div><div class="goal-text" id="goal-text">0 / 20 questions</div><div class="goal-hint">Answer 20 a day to keep your streak alive 🔥</div></div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-num" id="total-q-count">0</div>
+      <div class="stat-label">Questions Done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="total-correct">0</div>
+      <div class="stat-label">Correct</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="best-score">—</div>
+      <div class="stat-label">Best Score %</div>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card unit" onclick="showScreen('unit-picker')">
+      <div class="mode-icon">📚</div>
+      <h3>Unit-wise Practice</h3>
+      <p>Choose a specific unit and practice targeted MCQs chapter by chapter.</p>
+      <div class="mode-arrow">→</div>
+    </div>
+    <div class="mode-card mock" onclick="startMockTest()">
+      <div class="mode-icon">🎯</div>
+      <h3>Mock Test</h3>
+      <p>Randomised questions from all units — simulate real exam conditions with a timer.</p>
+      <div class="mode-arrow">→</div>
+    </div>
+    <div class="mode-card past" onclick="showScreen('past-picker')">
+      <div class="mode-icon">📜</div>
+      <h3>Past Question Sets</h3>
+      <p>Exam-style sets modelled on AIIMS, PGI &amp; NEET PG papers — timed like the real thing.</p>
+      <div class="mode-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT PICKER SCREEN -->
+<div id="screen-unit-picker" class="screen">
+  <div class="section-header">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="section-title">Choose a Unit</div>
+  </div>
+  <input class="search-box" placeholder="🔍 Search units… (e.g. nutrition, vaccine)" oninput="filterGrid(this.value,'units-grid')"/>
+  <div class="units-grid" id="units-grid"></div>
+</div>
+
+<!-- PAST QUESTION PICKER SCREEN -->
+<div id="screen-past-picker" class="screen">
+  <div class="section-header">
+    <button class="back-btn" onclick="showScreen('home')">← Back</button>
+    <div class="section-title">📜 Past Question Sets</div>
+  </div>
+  <div style="max-width:780px;margin:0 auto;padding:0 1.5rem 0.5rem;">
+    <p style="font-size:0.83rem;color:var(--muted);background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:0.6rem 1rem;">
+      ✏️ <strong>Add your own questions:</strong> Find <code>PAST_SETS</code> in the JS and add question objects to any set's <code>questions</code> array — same format as unit questions.
+    </p>
+  </div>
+  <input class="search-box" placeholder="🔍 Search by exam or year… (e.g. AIIMS, 2023)" oninput="filterGrid(this.value,'past-grid')"/>
+  <div class="past-grid" id="past-grid"></div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-wrap">
+    <div class="quiz-top-bar">
+      <button class="back-btn" onclick="confirmExit()">✕ Exit</button>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="score-badge" id="score-badge">0/0</div>
+      <div class="timer-display" id="timer-display" style="display:none">⏱ <span id="timer-val">00:00</span></div>
+    </div>
+    <div id="quiz-mode-label" style="text-align:center;font-size:0.75rem;color:var(--muted);font-weight:600;margin-bottom:0.25rem;letter-spacing:0.3px;"></div>
+    <div id="combo-chip" class="combo-chip"></div>
+    <div id="q-palette" class="q-palette"></div>
+    <div id="question-area"></div>
+    <div class="kbd-hint">⌨️ Keys: A–D or 1–4 to answer · Enter / → next · ← back</div>
+    <div class="quiz-nav" id="quiz-nav"></div>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="screen-results" class="screen">
+  <div class="results-wrap">
+    <div id="result-emoji" class="result-emoji">🏆</div>
+    <div id="result-title" class="result-title">Great Work!</div>
+    <div id="result-subtitle" class="result-subtitle">Here's how you did:</div>
+    <div class="score-ring-wrap">
+      <svg class="ring" viewBox="0 0 140 140">
+        <circle class="ring-track" cx="70" cy="70" r="54"/>
+        <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="54" stroke="#0EA5E9" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+        <text class="ring-text" x="70" y="66" text-anchor="middle" dominant-baseline="middle" id="ring-pct">0%</text>
+        <text class="ring-label" x="70" y="85" text-anchor="middle" id="ring-lbl">Score</text>
+      </svg>
+    </div>
+    <div class="result-grid">
+      <div class="result-box correct"><div class="num" id="res-correct">0</div><div class="lbl">✓ Correct</div></div>
+      <div class="result-box wrong"><div class="num" id="res-wrong">0</div><div class="lbl">✗ Wrong</div></div>
+      <div class="result-box neutral"><div class="num" id="res-skip">0</div><div class="lbl">⊘ Skipped</div></div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn primary" onclick="retryQuiz()">🔄 Try Again</button>
+      <button class="action-btn teal" onclick="toggleReview()">📋 Review</button>
+      <button class="action-btn secondary" onclick="showScreen('home')">🏠 Home</button>
+    </div>
+    <div id="review-panel" class="review-list" style="display:none"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</html>
